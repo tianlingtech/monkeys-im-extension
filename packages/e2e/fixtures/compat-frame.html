@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>mie cross-site frame</title>
+  </head>
+  <body>
+    <button id="frame-button" type="button">Update frame</button>
+    <p id="frame-text">idle</p>
+    <script>
+      document.querySelector("#frame-button").addEventListener("click", () => {
+        document.querySelector("#frame-text").textContent = "clicked";
+      });
+    </script>
+  </body>
+</html>

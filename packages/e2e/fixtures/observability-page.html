@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Observation fixture</title>
+<button id="run">Run observation</button>
+<button id="burst">Burst logs</button>
+<p id="result">Idle</p>
+<script>
+  document.querySelector("#run").addEventListener("click", () => {
+    void run().catch((error) => {
+      console.error("Fixture run failed", error);
+      document.querySelector("#result").textContent = "Fixture failed";
+    });
+  });
+  document.querySelector("#burst").addEventListener("click", () => {
+    for (let index = 0; index < 510; index += 1) {
+      console.log(`burst-${index}:` + "x".repeat(2000));
+    }
+    document.querySelector("#result").textContent = "Burst complete";
+  });
+  async function run() {
+    console.log("Observation Alpha", 42, null);
+    console.warn("Observation Warning");
+    console.error("Observation Error");
+    setTimeout(() => { throw new Error("Observation Uncaught"); }, 0);
+    await fetch("/api/data");
+    await fetch("/api/missing");
+    await fetch("/api/redirect");
+    try {
+      await fetch("/api/disconnect");
+      throw new Error("Disconnect fixture unexpectedly succeeded.");
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+      console.log("Observation expected network failure");
+    }
+    document.querySelector("#result").textContent = "Observation complete";
+  }
+</script>
+</html>

@@ -1,0 +1,63 @@
+{
+  "name": "@mie/tool-defs",
+  "version": "0.31.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./screenshot-diagnostics": {
+      "types": "./dist/screenshot-diagnostics.d.ts",
+      "import": "./dist/screenshot-diagnostics.js"
+    },
+    "./profiles": {
+      "types": "./dist/profiles.d.ts",
+      "import": "./dist/profiles.js"
+    },
+    "./profile-paths": {
+      "types": "./dist/profile-paths.d.ts",
+      "import": "./dist/profile-paths.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./protocol": {
+      "types": "./dist/protocol.d.ts",
+      "import": "./dist/protocol.js"
+    },
+    "./native-protocol": {
+      "types": "./dist/native-protocol.d.ts",
+      "import": "./dist/native-protocol.js"
+    },
+    "./socket-protocol": {
+      "types": "./dist/socket-protocol.d.ts",
+      "import": "./dist/socket-protocol.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas.d.ts",
+      "import": "./dist/schemas.js"
+    },
+    "./socket-path": {
+      "types": "./dist/socket-path.d.ts",
+      "import": "./dist/socket-path.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test:dist": "node test/dist-consumer.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "zod": "^4.5.4"
+  },
+  "dependencies": {
+    "re2js": "2.8.6"
+  }
+}

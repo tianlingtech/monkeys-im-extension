@@ -1,0 +1,25 @@
+{
+  "name": "@mie/bridge",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "mie-bridge": "./dist/index.js",
+    "mie-cdp-endpoint": "./dist/cdp-endpoint.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js dist/cdp-endpoint.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mie/tool-defs": "workspace:*",
+    "ws": "^8.21.3",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.1"
+  }
+}

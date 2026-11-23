@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>mie compatibility</title>
+  </head>
+  <body>
+    <p id="cookie"></p>
+    <button id="fetch" type="button">Fetch data</button>
+    <p id="result" aria-live="polite">idle</p>
+    <a id="download" href="/download/report.txt">Download report</a>
+    <iframe id="frame" title="Cross-site fixture"></iframe>
+    <script>
+      document.querySelector("#cookie").textContent = document.cookie;
+      document.querySelector("#fetch").addEventListener("click", async () => {
+        const result = document.querySelector("#result");
+        result.textContent = "loading";
+        try {
+          const response = await fetch("/api/data");
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          if (typeof data.source !== "string") throw new Error("Invalid source.");
+          result.textContent = data.source;
+        } catch (error) {
+          result.textContent = `error: ${error.message}`;
+        }
+      });
+      const port = new URLSearchParams(location.search).get("framePort");
+      if (port !== null) {
+        if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+          throw new Error("Invalid frame port.");
+        }
+        document.querySelector("#frame").src =
+          `http://localhost:${port}/compat-frame.html`;
+      }
+    </script>
+  </body>
+</html>

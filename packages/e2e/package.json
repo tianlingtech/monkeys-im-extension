@@ -1,0 +1,24 @@
+{
+  "name": "@mie/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "env:start": "pnpm --dir ../.. build && node dist/environment-cli.js start",
+    "env:clean": "node dist/environment-cli.js clean",
+    "e2e": "pnpm --dir ../.. build && node dist/run-e2e.js",
+    "e2e:cdp": "pnpm --dir ../.. build && node dist/run-cdp-e2e.js",
+    "e2e:p1": "pnpm --dir ../.. build && node dist/run-p1-e2e.js",
+    "e2e:observability": "pnpm --dir ../.. build && node dist/run-observability-e2e.js"
+  },
+  "dependencies": {
+    "@mie/tool-defs": "workspace:*",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@puppeteer/browsers": "^3.2.1",
+    "playwright-core": "^1.62.1"
+  }
+}

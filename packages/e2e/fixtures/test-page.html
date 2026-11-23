@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mie e2e</title>
+  </head>
+  <body>
+    <main>
+      <h1>mie e2e</h1>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" />
+      <button id="increment" type="button"><span>Increment</span></button>
+      <p id="count" aria-live="polite">Count 0</p>
+      <button id="open-popup" type="button">Open popup</button>
+      <button id="open-empty-popup" type="button">Open empty popup</button>
+      <button id="open-about-blank" type="button">Open about:blank popup</button>
+      <button id="write-empty-popup" type="button">Write empty popup</button>
+      <a id="open-blank" href="test-page.html" target="_blank">Open new tab</a>
+    </main>
+    <script>
+      const button = document.querySelector("#increment");
+      const count = document.querySelector("#count");
+      let value = 0;
+      button.addEventListener("click", () => {
+        value += 1;
+        count.textContent = `Count ${value}`;
+      });
+      document.querySelector("#open-popup").addEventListener("click", () => {
+        window.open(location.href);
+      });
+      document.querySelector("#open-empty-popup").addEventListener("click", () => {
+        window.open();
+      });
+      document.querySelector("#open-about-blank").addEventListener("click", () => {
+        window.open("about:blank");
+      });
+      document.querySelector("#write-empty-popup").addEventListener("click", () => {
+        const popup = window.open();
+        if (!popup) throw new Error("Blank popup was blocked.");
+        popup.document.write('<p id="written">Written without navigation</p>');
+        popup.document.close();
+      });
+    </script>
+  </body>
+</html>

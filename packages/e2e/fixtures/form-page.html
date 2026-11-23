@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>P1 Form</title></head>
+<body>
+<label>Controlled text <input id="text" aria-label="Controlled text"></label>
+<p id="echo-text">Text: empty</p>
+<label>Choice <select id="select" aria-label="Choice">
+  <option value="a">Alpha</option><option value="b">Beta</option>
+</select></label>
+<p id="echo-select">Select: a</p>
+<label><input id="checkbox" type="checkbox">Enabled</label>
+<p id="echo-checkbox">Checkbox: false; changes: 0</p>
+<label><input id="radio" type="radio" name="choice">Preferred</label>
+<p id="echo-radio">Radio: false; changes: 0</p>
+<label><input type="checkbox" disabled>Disabled check</label>
+<label><input id="blocked-check" type="checkbox">Blocked check</label>
+<label>Upload <input id="file" type="file" aria-label="Upload"></label>
+<div role="group" aria-label="Plain block">Uneditable block</div>
+<label>Notes <textarea id="notes" aria-label="Notes"></textarea></label>
+<p id="echo-notes">Notes: empty</p>
+<div contenteditable="true" role="textbox" aria-label="Editable">Empty</div>
+<button id="increment" aria-label="Increment">
+  <span aria-hidden="true">Increment</span>
+</button>
+<p id="count">Count 0</p>
+<div id="items"></div>
+<script>
+  const text = document.querySelector("#text");
+  const nativeValue = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype, "value",
+  );
+  let trackedValue = text.value;
+  Object.defineProperty(text, "value", {
+    get() { return nativeValue.get.call(this); },
+    set(value) {
+      trackedValue = String(value);
+      nativeValue.set.call(this, value);
+    },
+  });
+  text.addEventListener("input", () => {
+    if (trackedValue === text.value) return;
+    trackedValue = text.value;
+    document.querySelector("#echo-text").textContent = `Text: ${trackedValue}`;
+  });
+  document.querySelector("#select").addEventListener("change", (event) => {
+    document.querySelector("#echo-select").textContent =
+      `Select: ${event.target.value}`;
+  });
+  for (const [id, name] of [["checkbox", "Checkbox"], ["radio", "Radio"]]) {
+    let changes = 0;
+    document.querySelector(`#${id}`).addEventListener("change", (event) => {
+      document.querySelector(`#echo-${id}`).textContent =
+        `${name}: ${event.target.checked}; changes: ${++changes}`;
+    });
+  }
+  document.querySelector("#notes").addEventListener("input", (event) => {
+    document.querySelector("#echo-notes").textContent = `Notes: ${event.target.value}`;
+  });
+  document.querySelector("#blocked-check").addEventListener("click", (event) => {
+    event.preventDefault();
+  });
+  let count = 0;
+  document.querySelector("#increment").addEventListener("click", () => {
+    document.querySelector("#count").textContent = `Count ${++count}`;
+  });
+  for (let index = 1; index <= 25; index++) {
+    const link = document.createElement("a");
+    link.href = `#item-${index}`;
+    link.setAttribute("aria-label", `Item ${index}`);
+    link.textContent = String(index);
+    document.querySelector("#items").append(link, " ");
+  }
+</script>
+</body>
+</html>

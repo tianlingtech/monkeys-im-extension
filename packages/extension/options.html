@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIE Options</title>
+<link rel="stylesheet" href="options.css">
+<main>
+  <h1>MIE <small id="version">...</small></h1>
+  <p data-i18n="profileIntro">Name this Chrome profile.</p>
+  <form>
+    <label for="name" data-i18n="profileName">Profile name</label>
+    <input id="name" name="name" required maxlength="48" autocomplete="off"
+      spellcheck="false" pattern="[a-z0-9][a-z0-9_\-]*" aria-describedby="help">
+    <p id="help" data-i18n="profileHelp">Keep default for everyday use.</p>
+    <label for="note" data-i18n="profileNote">Note (optional)</label>
+    <input id="note" name="note" maxlength="200" autocomplete="off"
+      placeholder="">
+    <button type="submit" data-i18n="save">Save</button>
+  </form>
+  <p id="status" role="status">Connecting...</p>
+  <p id="error" role="alert"></p>
+  <p class="note" data-i18n="profileRenameHelp">Renaming reconnects the bridge. Website sign-ins stay unchanged.</p>
+  <hr>
+  <form id="server-form">
+    <label for="server-origin" data-i18n="serverLabel">Chat server address</label>
+    <input id="server-origin" name="server-origin" type="url" maxlength="2048"
+      autocomplete="off" spellcheck="false" placeholder="https://monkeys.im"
+      aria-describedby="server-help">
+    <p id="server-help" data-i18n="serverHelp">Leave blank for the default server. Save, then reopen the chat side panel.</p>
+    <button id="server-save" type="submit" data-i18n="serverSave" disabled>Save server address</button>
+  </form>
+  <p id="server-status" role="status"></p>
+  <p id="server-error" role="alert"></p>
+</main>
+<script type="module" src="options.js"></script>
+</html>

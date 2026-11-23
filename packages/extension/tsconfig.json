@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "DOM",
+      "ES2023"
+    ],
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "paths": { "@/*": ["./src/chat/monkeys/*"],
+      "next-intl": ["./node_modules/use-intl"] },
+    "types": [
+      "chrome"
+    ]
+  },
+  "include": [
+    "src/**/*.ts", "src/**/*.tsx"
+  ]
+}

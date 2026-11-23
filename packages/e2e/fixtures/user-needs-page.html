@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User needs acceptance fixture</title>
+<style>
+  body { font: 16px sans-serif; margin: 24px; }
+  button, input { margin: 8px; padding: 8px; }
+  #hover { background: rgb(220, 220, 220); }
+  #hover:hover { background: rgb(10, 150, 30); }
+  #tooltip { display: none; }
+  #hover:hover + #tooltip { display: inline; }
+  #inspect { width: 180px; height: 70px; overflow: auto; }
+  #inspect span { display: block; width: 360px; height: 140px; }
+  iframe { display: block; width: 600px; height: 220px; }
+</style>
+<h1>User needs fixture</h1>
+<button id="hover">Hover target</button>
+<span id="tooltip" role="tooltip">CSS hover confirmed</span>
+<output id="events" aria-live="polite">pointer=0 mouse=0 clicks=0 trusted=0</output>
+<div id="inspect" role="group" aria-label="Layout probe" title="Allowed title"
+  data-secret="fixture-data-secret" onclick="this.dataset.clicked='yes'">
+  <span>Layout text sentinel</span>
+</div>
+<label>Normal field <input id="normal" aria-label="Normal field"
+  maxlength="19" value="ordinary value"></label>
+<label>Password field <input type="password" aria-label="Password field"
+  value="fixture-password-secret"></label>
+<label>API token <input name="api_token" aria-label="API token"
+  value="fixture-token-secret"></label>
+<input type="hidden" name="csrf_token" value="fixture-hidden-secret">
+<button id="transition">Start transitions</button>
+<button id="replace">Replace target</button>
+<button id="navigation">Delayed navigation</button>
+<button id="changing" disabled>Changing target</button>
+<input id="value" aria-label="Async value" value="pending">
+<div id="text" role="status" aria-label="Async text">pending</div>
+<div id="container"></div>
+<output id="viewport"></output>
+<output id="interactions">total-clicks=0</output>
+<button id="hide-input">Hide input</button>
+<input id="hideable" aria-label="Hideable field" value="fixture-hidden-secret">
+<textarea id="long-value" aria-label="Long value"></textarea>
+<div id="long-text" role="group" aria-label="Long text"></div>
+<script>
+  const byId = (id) => document.getElementById(id);
+  const counts = { pointer: 0, mouse: 0, clicks: 0, trusted: 0 };
+  for (const [event, key] of [
+    ["pointerover", "pointer"], ["mouseover", "mouse"], ["click", "clicks"],
+  ]) {
+    byId("hover").addEventListener(event, (value) => {
+      counts[key] += 1;
+      if (value.isTrusted) counts.trusted += 1;
+      byId("events").textContent = Object.entries(counts)
+        .map(([name, count]) => `${name}=${count}`).join(" ");
+    });
+  }
+  document.addEventListener("click", () => {
+    document.body.dataset.clicks = String(
+      Number(document.body.dataset.clicks ?? 0) + 1,
+    );
+    byId("interactions").textContent = `total-clicks=${document.body.dataset.clicks}`;
+  });
+  byId("hide-input").onclick = () => { byId("hideable").type = "hidden"; };
+  byId("long-value").value = "A".repeat(4000) + "Z";
+  byId("long-text").textContent = "A".repeat(4000) + "Z";
+  const viewport = () => {
+    byId("viewport").textContent = JSON.stringify({
+      width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
+      outerWidth, outerHeight,
+    });
+  };
+  addEventListener("resize", viewport);
+  setInterval(viewport, 50);
+  viewport();
+  byId("transition").onclick = () => {
+    byId("changing").disabled = true;
+    byId("changing").hidden = false;
+    byId("value").value = "pending";
+    byId("text").textContent = "pending";
+    byId("container").replaceChildren();
+    setTimeout(() => {
+      byId("changing").disabled = false;
+      byId("value").value = "ready value sentinel";
+      byId("text").textContent = "ready text sentinel";
+      const node = document.createElement("button");
+      node.textContent = "Attached target";
+      byId("container").append(node);
+    }, 350);
+    setTimeout(() => { byId("changing").hidden = true; }, 1200);
+    setTimeout(() => { byId("container").replaceChildren(); }, 2000);
+  };
+  byId("replace").onclick = () => {
+    setTimeout(() => {
+      const old = byId("changing");
+      const next = old.cloneNode(true);
+      next.disabled = false;
+      old.replaceWith(next);
+    }, 350);
+  };
+  byId("navigation").onclick = () => {
+    setTimeout(() => { location.href = "/arrived?sentinel=navigation"; }, 350);
+  };
+  if (!new URL(location.href).searchParams.has("frame")) {
+    const frame = document.createElement("iframe");
+    frame.title = "Scoped fixture";
+    frame.src = "/?frame=1";
+    document.body.append(frame);
+  }
+</script>
+</html>

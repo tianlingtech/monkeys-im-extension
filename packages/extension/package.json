@@ -1,0 +1,34 @@
+{
+  "name": "@mie/extension",
+  "version": "0.18.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mie/tool-defs": "workspace:*",
+    "@noble/hashes": "2.4.0",
+    "@vercel/blob": "2.3.3",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "0.446.0",
+    "radix-ui": "1.4.3",
+    "react": "19.0.1",
+    "react-dom": "19.0.1",
+    "tailwind-merge": "2.5.2",
+    "use-intl": "4.13.0",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.13",
+    "@types/chrome": "^0.2.7",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "esbuild": "^0.28.2",
+    "postcss": "8.5.6",
+    "tailwindcss": "4.1.13"
+  }
+}

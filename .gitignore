@@ -1,0 +1,15 @@
+.DS_Store
+skillsmgr-deploy.json
+.agents/
+.claude/
+.mcp.json
+node_modules/
+dist/
+coverage/
+packages/e2e/.state/
+packages/e2e/artifacts/
+packages/e2e/.cache/
+.e2e-test/
+/scripts/reload-mie.mjs
+.env
+.env.*
