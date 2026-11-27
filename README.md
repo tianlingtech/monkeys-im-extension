@@ -1,4 +1,4 @@
-# Monkeys in Explore (MIE)
+# monkeys.im Extension (MIE)
 
 MIE 让支持 MCP 的 AI agent 操作你日常使用的 Chrome.  你可以用自己的话让 agent 打开网页, 查找按钮, 填写表单, 截图, 或检查一次失败的网络请求.  浏览器沿用所选 Chrome profile 的登录状态.
 
