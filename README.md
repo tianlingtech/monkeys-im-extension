@@ -38,7 +38,7 @@ MIE 让支持 MCP 的 AI agent 操作你日常使用的 Chrome.  你可以用自
 准备 Google Chrome, Node.js 22 或更高版本, npm 和 pnpm 10.21.0.  以下完整安装流程适用于 macOS.  从同一个工作目录克隆两个项目, 将本仓库的本地目录命名为 `mie`, 以匹配 MCP 服务的本地依赖路径.
 
 ```sh
-git clone https://github.com/tianlingtech/monkeys-in-explore.git mie
+git clone https://github.com/tianlingtech/monkeys-im-extension.git mie
 git clone https://github.com/tianlingtech/mie-mcp.git
 cd mie
 pnpm install --frozen-lockfile

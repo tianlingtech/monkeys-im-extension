@@ -1,6 +1,6 @@
 # MIE 开源仓库开发约定
 
-本项目在 GitHub 公开维护, 主仓库为 `tianlingtech/monkeys-in-explore`.  开发和测试均以本仓库为准.  提交前用 `git status --short` 核对改动, 推送前用 `git remote get-url --push origin` 核对目标.  旧私库仅供本地查阅.  迁移改动时逐项审查差异, 不合并私库历史, 不镜像推送旧分支或标签.
+本项目在 GitHub 公开维护, 主仓库为 `tianlingtech/monkeys-im-extension`.  开发和测试均以本仓库为准.  提交前用 `git status --short` 核对改动, 推送前用 `git remote get-url --push origin` 核对目标.  旧私库仅供本地查阅.  迁移改动时逐项审查差异, 不合并私库历史, 不镜像推送旧分支或标签.
 
 - 文档和示例按任何人都能阅读和长期保留来写.  可以公开客户端契约, 复现方法, 已验证的结论和已知限制.  示例使用合成数据和 `example.test` 等示例域名.
 - 真实任务或会话标识, 账号资料, 余额与账务流水, 内部预览地址, 部署标识, 私网报告链接及私有服务端实现细节只保存在私有位置.  公开的 issue, 提交说明, 截图和附件适用同一规则.
