@@ -40,17 +40,28 @@ const labels: Record<string, string> = {
   PROFILE_IDENTITY_MISMATCH: "Connection identity mismatch. Reconnect the profile.",
   NOT_SENT: "Connection failed. Check the local MIE bridge.",
 };
-let loaded = false;
+let refreshId = 0;
 let saving = false;
+let polling = false;
 
 async function refresh(request: unknown = { type: "profile_get" }): Promise<void> {
-  const response = ResponseSchema.safeParse(await chrome.runtime.sendMessage(request));
-  if (!response.success) throw new Error("Unable to read profile settings.");
-  if (!loaded || saving) {
-    name.value = response.data.profile.name;
-    note.value = response.data.profile.note ?? "";
+  const id = ++refreshId;
+  let raw: unknown;
+  try {
+    raw = await chrome.runtime.sendMessage(request);
+  } catch (cause) {
+    if (id !== refreshId) return;
+    throw cause;
   }
-  loaded = true;
+  if (id !== refreshId) return;
+  const response = ResponseSchema.safeParse(raw);
+  if (!response.success) throw new Error("Unable to read profile settings.");
+  for (const [field, value] of [
+    [name, response.data.profile.name], [note, response.data.profile.note ?? ""],
+  ] as const) {
+    if (saving || field.value === field.defaultValue) field.value = value;
+    field.defaultValue = value;
+  }
   const statusKeys: Record<string, string> = {
     connecting: "connecting",
     online: "connected",
@@ -88,11 +99,16 @@ form.addEventListener("submit", (event) => {
     });
 });
 
-function poll(): void {
-  if (saving) return;
-  void refresh().catch(() => {
+async function poll(): Promise<void> {
+  if (saving || polling) return;
+  polling = true;
+  try {
+    await refresh();
+  } catch {
     error.textContent = readError;
-  });
+  } finally {
+    polling = false;
+  }
 }
 poll();
 setInterval(poll, 1500);

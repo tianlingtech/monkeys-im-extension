@@ -5,7 +5,7 @@ import { ScreenshotDiagnosticMetadataSchema } from "./screenshot-diagnostics.js"
 // Deprecated compatibility entrypoint. New code should import protocol frames
 // from ./native-protocol or ./socket-protocol. These exports remain supported.
 export const PROTOCOL_VERSION = 1 as const;
-export const TOOL_DEFS_VERSION = "0.31.0" as const;
+export const TOOL_DEFS_VERSION = "0.31.1" as const;
 
 export const ERROR_CODES = [
   "BRIDGE_NOT_RUNNING",
@@ -121,6 +121,7 @@ export const NativeIncomingFrameSchema = z.union([
 
 export const NativeOutgoingFrameSchema = z.union([
   ProfileStatusFrameSchema,
+  z.object({ type: z.literal("profile_name_taken") }).strict(),
   ToolRequestFrameSchema,
   CdpCommandFrameSchema,
   RelayStateFrameSchema,

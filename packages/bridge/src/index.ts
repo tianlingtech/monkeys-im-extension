@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import path from "node:path";
+import { realpath } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 import {
@@ -140,6 +141,11 @@ export async function runBridge(
       throw new AggregateError([error, cleanupError]);
     }
     if (error instanceof ProfileConflictError || error instanceof LiveSocketError) {
+      if (profile?.name === "default" && error instanceof ProfileConflictError
+        && error.nameOnly) {
+        // Older extensions ignore this advisory and handle the status below.
+        transport.send({ type: "profile_name_taken" });
+      }
       transport.send({ type: "profile_status", status: "error", code: "PROFILE_CONFLICT" });
       return;
     }
@@ -150,7 +156,7 @@ export async function runBridge(
 const entryPath = process.argv[1];
 if (
   entryPath &&
-  import.meta.url === pathToFileURL(path.resolve(entryPath)).href
+  import.meta.url === pathToFileURL(await realpath(entryPath)).href
 ) {
   runBridge().catch((error: unknown) => {
     const message =

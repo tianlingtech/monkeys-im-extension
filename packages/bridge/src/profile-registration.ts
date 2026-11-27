@@ -11,7 +11,9 @@ import { SocketHelloFrameSchema } from "@mie/tool-defs/socket-protocol";
 import { withSocketLockRetry } from "./socket.js";
 
 export class ProfileConflictError extends Error {
-  public constructor() { super("Profile name or identity is already in use."); }
+  public constructor(public readonly nameOnly: boolean) {
+    super("Profile name or identity is already in use.");
+  }
 }
 
 export class ProfileRegistration {
@@ -78,7 +80,7 @@ export class ProfileRegistration {
       if (!sameProfile(record.profile, hello)) {
         throw new Error("Profile discovery identity does not match its bridge.");
       }
-      throw new ProfileConflictError();
+      throw new ProfileConflictError(record.profile.id !== this.record.profile.id);
     }
   }
 }

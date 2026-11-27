@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import packageInfo from "../package.json";
 
 import {
   BridgeProtocolServer,
@@ -53,7 +54,7 @@ describe("bridge protocol server", () => {
     expect(hello).toMatchObject({
       type: "hello",
       protocol_version: 1,
-      bridge_version: expect.stringMatching(/^\d+\.\d+\.\d+$/),
+      bridge_version: packageInfo.version,
       tool_defs_version: expect.stringMatching(/^\d+\.\d+\.\d+$/),
     });
     expect(directoryMode).toBe(0o700);

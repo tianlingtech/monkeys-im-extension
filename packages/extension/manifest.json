@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "mie",
-  "version": "0.18.1",
+  "version": "0.18.3",
   "description": "Browser automation over an open local protocol.",
   "minimum_chrome_version": "120",
   "options_page": "options.html",
@@ -14,7 +14,6 @@
       "128": "icons/icon-128.png"
     }
   },
-  "side_panel": { "default_path": "sidepanel.html" },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2TXI7i7zlx/oJoRFNZIGxlnOI4kctkew5yzempHjINywtPNU40zNGeiycphR1Fqf6J9OMPhJcMbLEZc/MdLJeK3y2VqNVZowQnl+QZ2VyzD8EIFbI2UGNZI7TvERr4So5Yalgxazly+cy2j0IsQDjF8008QHAnJWJwScdEWM4wnS7CCJGBZGlk1LKViP4AVw7qJ9zgzn9CODWQjE56yedrzU9UTLS2NSls2qI55iT3465mCpuyocsBTqIoopQsNeH7jnpIBUDJZb3wyX7pXxmEhkJknnqR6JUD5VEI4cCwvnS1VZFF8NsewMmJPG9hs7x4a5XdzpiY/WwZ1seC4vCQIDAQAB",
   "permissions": [
     "alarms",

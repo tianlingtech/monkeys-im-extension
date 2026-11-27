@@ -70,6 +70,22 @@ function connectPanel(port: chrome.runtime.Port): void {
 }
 
 export function startChatRuntime(): void {
+  chrome.action.onClicked.addListener(({ id: tabId }) => {
+    if (tabId === undefined) return;
+    // After the first click, Chrome toggles this tab's registered panel itself.
+    const options = { tabId, path: "sidepanel.html", enabled: true };
+    chrome.sidePanel.setOptions(options, () => {
+      if (chrome.runtime.lastError) {
+        console.error("Chat side panel setup failed.", {
+          reason: chatError(new Error(chrome.runtime.lastError.message)),
+        });
+        return;
+      }
+      void chrome.sidePanel.open({ tabId }).catch((error: unknown) => {
+        console.error("Chat side panel open failed.", { reason: chatError(error) });
+      });
+    });
+  });
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name === SERVER_SETTINGS_PORT) {
       serveServerSettings(port);

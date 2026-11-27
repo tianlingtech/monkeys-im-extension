@@ -47,7 +47,7 @@ describe("protocol entrypoint compatibility", () => {
   it("keeps existing schemas and constants imports intact", () => {
     const protocolVersion: 1 = PROTOCOL_VERSION;
     expect(protocolVersion).toBe(1);
-    expect(TOOL_DEFS_VERSION).toBe("0.31.0");
+    expect(TOOL_DEFS_VERSION).toBe("0.31.1");
     expect(ERROR_CODES).toHaveLength(13);
     expect(ErrorCodeSchema.parse("TIMEOUT")).toBe("TIMEOUT");
     expect(TOOL_DEFINITIONS).toHaveLength(26);

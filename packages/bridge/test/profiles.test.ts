@@ -75,9 +75,11 @@ it("refuses wrong name, omitted default and stale instance before forwarding", a
 
 it("rejects active name and UUID collisions without replacing original", async () => {
   const first = await create("profile1");
-  await expect(create("profile1")).rejects.toThrow("already in use");
+  await expect(create("profile1")).rejects.toMatchObject({ nameOnly: true });
+  await expect(create("profile1", first.registration.record.profile.id))
+    .rejects.toMatchObject({ nameOnly: false });
   await expect(create("other", first.registration.record.profile.id))
-    .rejects.toThrow("already in use");
+    .rejects.toMatchObject({ nameOnly: false });
   const record = JSON.parse(await fs.readFile(path.join(root, "registry",
     `${first.registration.record.profile.id}.json`), "utf8"));
   expect(record).toEqual(first.registration.record);

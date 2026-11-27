@@ -353,7 +353,7 @@ async function closePanel(): Promise<void> {
     window.close();
     return;
   }
-  const current = await chrome.windows.getCurrent();
-  if (current.id === undefined) throw new Error("无法确定浏览器窗口.");
-  await chrome.sidePanel.close({ windowId: current.id });
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id === undefined) throw new Error("无法确定当前标签页.");
+  await chrome.sidePanel.close({ tabId: tab.id });
 }

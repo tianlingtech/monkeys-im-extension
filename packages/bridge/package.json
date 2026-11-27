@@ -1,26 +1,34 @@
 {
-  "name": "@mie/bridge",
-  "version": "0.1.0",
+  "name": "@tianlingtech/mie-bridge",
+  "version": "0.1.2",
   "license": "MIT",
   "type": "module",
   "bin": {
     "mie-bridge": "./dist/index.js",
-    "mie-cdp-endpoint": "./dist/cdp-endpoint.js"
+    "mie-cdp-endpoint": "./dist/cdp-endpoint.js",
+    "mie-install-native-host": "./scripts/install-native-host.mjs"
   },
   "files": [
-    "dist"
+    "dist/index.js",
+    "dist/cdp-endpoint.js",
+    "scripts/install-native-host.mjs"
   ],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" },
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/index.js dist/cdp-endpoint.js",
+    "prepack": "pnpm --filter @mie/tool-defs build && pnpm run typecheck && esbuild src/index.ts src/cdp-endpoint.ts --bundle --platform=node --format=esm --target=node22 --external:ws --external:zod --external:re2js --outdir=dist",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@mie/tool-defs": "workspace:*",
+    "re2js": "2.8.6",
     "ws": "^8.21.3",
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@types/ws": "^8.18.1"
+    "@mie/tool-defs": "workspace:*",
+    "@types/ws": "^8.18.1",
+    "esbuild": "^0.28.2"
   }
 }

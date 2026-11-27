@@ -15,6 +15,12 @@ MIE SHALL 在本 profile 的 local storage 保存稳定 UUID 与名称, 首次�
 - **WHEN** 用户通过设置将 default 改为 profile1
 - **THEN** 新请求只能按新名称访问该实例, UUID 保持, 旧连接不得转到其它 profile
 
+#### Scenario: 自动默认名已被占用
+- **WHEN** 使用自动默认名的 profile 首次注册时发生重名, 或 bridge 确认 default 被另一个 UUID 占用
+- **THEN** 扩展使用原 UUID 和一个独立名称重试, 仅在 bridge 接受后保存新名称, 设置页和重启后均使用该名称
+
+- 对已保存的 default, bridge 仅在握手确认另一个 UUID 占用了该名时发送 `profile_name_taken`, 再返回原有的 `PROFILE_CONFLICT`.  同一 UUID 或未确认原因的冲突继续用原名重试.
+
 ### Requirement: 每次调用显式路由
 
 MCP SHALL 支持一个服务连接多个在线 profile.  每个浏览器工具接受可选 profile, 省略时固定 default, MUST NOT 使用全局当前 profile 或任意在线回退.  profiles_list SHALL 不依赖 default, 仅返回经过身份握手验证的在线列表, 不输出 token.
@@ -36,7 +42,7 @@ MCP SHALL 支持一个服务连接多个在线 profile.  每个浏览器工具�
 系统 SHALL 用 UUID/name/instanceId 验证发现记录与连接, 执行前再次验证请求目标.  活跃重名与重复 UUID MUST 拒绝第二次注册并显示冲突.  残留记录不得冒充在线.  关闭一侧 SHALL 不影响其它 profile, 已发送请求 MUST 不重放.
 
 #### Scenario: 重名注册
-- **WHEN** 第二个 profile 注册已在线名称
+- **WHEN** 第二个 profile 注册用户明确保存的已在线名称
 - **THEN** 第二个显示 PROFILE_CONFLICT, 第一个连接及数据保持, 不覆盖其发现记录
 
 #### Scenario: 改名或重启竞态

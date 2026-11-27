@@ -30,6 +30,7 @@ const KEEPALIVE_ALARM = "mie-keepalive";
 export class NativeBridgeClient {
   private readonly settings = new ProfileSettings(() => this.reconnectProfile());
   private port: chrome.runtime.Port | undefined;
+  private nameTaken = false;
   private heartbeatTimer: ReturnType<typeof setInterval> | undefined;
   private reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   private reconnectResetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -64,12 +65,15 @@ export class NativeBridgeClient {
     try {
       this.cdpChannel.reset();
       const port = chrome.runtime.connectNative(HOST_NAME);
+      this.nameTaken = false;
       this.port = port;
       port.onMessage.addListener((message: unknown) => {
         if (this.port === port) void this.onMessage(message, port);
       });
       port.onDisconnect.addListener(() => this.onDisconnect(port));
-      port.postMessage({ type: "profile_register", profile: this.settings.profile });
+      port.postMessage({
+        type: "profile_register", profile: this.settings.registrationProfile,
+      });
       this.startHeartbeat();
       this.scheduleReconnectReset(port);
     } catch (error) {
@@ -180,9 +184,22 @@ export class NativeBridgeClient {
       return;
     }
     const frame = result.data;
+    if (frame.type === "profile_name_taken") {
+      this.nameTaken = true;
+      return;
+    }
     if (frame.type === "profile_status") {
-      this.settings.status = frame.status === "online" ? "online" : frame.code ?? "NOT_SENT";
-      if (frame.status === "error") this.reconnectProfile();
+      try {
+        await this.settings.updateRegistration(
+          frame, () => this.port === port, this.nameTaken,
+        );
+      } catch (error) {
+        console.error("Unable to persist registered profile name.", error);
+        if (this.port === port) {
+          this.settings.status = "NOT_SENT";
+          this.reconnectProfile();
+        }
+      }
       return;
     }
     if (frame.type === "relay_state") {

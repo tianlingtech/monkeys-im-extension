@@ -52,8 +52,10 @@ export function createChromeMock() {
       }),
       remove: vi.fn(async (key: string) => { delete sessionValues[key]; }),
     }, local: {
-      get: vi.fn(async (key: string) => key in storageValues
-        ? { [key]: structuredClone(storageValues[key]) } : {}),
+      get: vi.fn(async (keys: string | string[]) => Object.fromEntries(
+        (Array.isArray(keys) ? keys : [keys]).filter(key => key in storageValues)
+          .map(key => [key, structuredClone(storageValues[key])]),
+      )),
       set: vi.fn(async (values: Record<string, unknown>) => {
         Object.assign(storageValues, structuredClone(values));
       }),

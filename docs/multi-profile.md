@@ -2,7 +2,9 @@
 
 MIE 支持一个 mie-mcp 同时操作多个独立 Chrome profile.  单 profile 不需要配置, 名称默认为 `default`, 旧工具调用省略 `profile` 时仍只操作它.
 
-在每个需要使用的 Chrome profile 中加载 MIE, 点击工具栏中的 MIE 图标打开设置.  日常环境保留 `default`, 其它环境可命名为 `profile1`, `profile2`, `profile-no-login`.  保存后会重新连接, 设置页显示连接状态.  名称限 1-48 位小写字母、数字、下划线或短横线, 首位为字母或数字.  同一发现目录内在线名称必须唯一, 第二个同名 profile 会提示冲突, 不抢占原连接.
+在每个需要使用的 Chrome profile 中加载 MIE.  首个连接的配置使用 `default`.  其它配置首次连接遇到默认名已被占用时会自动取得独立名称, 例如 `profile-a1b2c3d4`, 重启后保留.  对于旧版已保存的 `default`, bridge 0.1.2 起能识别占用名称的是另一个配置, 扩展也会自动改名.  同一 UUID 的旧进程尚未退出时, 扩展保留原名重试.
+
+右键工具栏中的 MIE 图标, 选择"选项"查看实际名称和连接状态.  可以把名称改为 `work` 或 `guest` 等容易识别的名字.  保存后会重新连接.  名称限 1-48 位小写字母、数字、下划线或短横线, 首位为字母或数字.  手动保存的名称(包括 `default`)与其它在线配置重名时会提示冲突, 原连接继续工作.
 
 账号登录状态由 Chrome profile 自身保存, MIE 不因 profile 命名或切换自动复制或清除 cookie.  `profile-no-login` 只是名称, 不强制游客状态.  请创建独立 Chrome profile, 不要复制完整 profile 目录, 因为复制会同时复制扩展保存的身份 UUID.
 

@@ -24,13 +24,38 @@ vi.mock("../src/chat/session.js", () => ({
   },
 }));
 import { startChatRuntime } from "../src/chat/runtime.js";
+import manifest from "../manifest.json";
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("registers and opens a panel only for the clicked tab", () => {
+  const onClicked = new MockChromeEvent<[{ id: number }]>();
+  const setOptions = vi.fn(
+    (_options: chrome.sidePanel.PanelOptions, done: () => void) => done(),
+  );
+  const open = vi.fn(async () => {});
+  vi.stubGlobal("chrome", {
+    action: { onClicked },
+    runtime: { onConnect: new MockChromeEvent<[chrome.runtime.Port]>() },
+    sidePanel: { setOptions, open, setPanelBehavior: vi.fn(async () => {}) },
+  });
+  startChatRuntime();
+  expect(manifest).not.toHaveProperty("side_panel.default_path");
+  expect(setOptions).not.toHaveBeenCalled();
+  expect(open).not.toHaveBeenCalled();
+  onClicked.emit({ id: 12 });
+  expect(setOptions).toHaveBeenCalledExactlyOnceWith(
+    { tabId: 12, path: "sidepanel.html", enabled: true },
+    expect.any(Function),
+  );
+  expect(open).toHaveBeenCalledExactlyOnceWith({ tabId: 12 });
+});
 
 describe("runtime origin changes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sessions.length = 0;
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   it("stops the old session before accepting new-origin commands", async () => {
     let origin = "https://a.example.test";
@@ -52,6 +77,7 @@ describe("runtime origin changes", () => {
           })),
         },
       },
+      action: { onClicked: new MockChromeEvent<[chrome.tabs.Tab]>() },
       sidePanel: { setPanelBehavior: vi.fn(async () => {}) },
     });
     const port = () => ({
@@ -97,6 +123,7 @@ describe("runtime origin changes", () => {
         getURL: (file: string) => `chrome-extension://mie-test/${file}`,
       },
       storage: { onChanged, local: { get: vi.fn(() => get) } },
+      action: { onClicked: new MockChromeEvent<[chrome.tabs.Tab]>() },
       sidePanel: { setPanelBehavior: vi.fn(async () => {}) },
     });
     startChatRuntime();

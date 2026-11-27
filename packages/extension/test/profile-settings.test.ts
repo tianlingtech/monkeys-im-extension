@@ -4,8 +4,9 @@ import { createChromeMock, MockChromeEvent } from "./chrome-mock.js";
 beforeEach(() => { vi.resetModules(); vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-async function setup() {
+async function setup(stored: Record<string, unknown> = {}) {
   const chrome = createChromeMock();
+  await chrome.storage.local.set(stored);
   const ports: Array<{
     onMessage: MockChromeEvent<[unknown]>; onDisconnect: MockChromeEvent<[]>;
     postMessage: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn>;
@@ -44,12 +45,99 @@ it("registers stable local identity, defaults to default and renames on a new po
     .toEqual({ "mie.profile.v1": renamed.profile });
 });
 
-it("shows a conflict without overwriting stored name or reconnecting immediately", async () => {
+const conflict = {
+  type: "profile_status", status: "error", code: "PROFILE_CONFLICT",
+};
+const get = { type: "profile_get" };
+const key = "mie.profile.v1";
+
+it("saves an accepted alternative for a legacy default and reuses it on restart", async () => {
+  const legacy = { id: crypto.randomUUID(), name: "default", note: "example" };
+  const { ports, settings, chrome } = await setup({ [key]: legacy });
+  ports[0]!.onMessage.emit({ type: "profile_name_taken" });
+  ports[0]!.onMessage.emit(conflict);
+  expect((await settings(get)).status).toBe("PROFILE_CONFLICT");
+  await vi.advanceTimersByTimeAsync(250);
+  const profile = { ...legacy, name: expect.stringMatching(/^profile-[a-f0-9]{8}$/) };
+  expect(ports[1]!.postMessage).toHaveBeenCalledWith({ type: "profile_register", profile });
+  expect(await chrome.storage.local.get(key)).toEqual({ [key]: legacy });
+  ports[1]!.onMessage.emit({ type: "profile_status", status: "online" });
+  expect(await settings(get)).toEqual({ profile, status: "online" });
+  const stored = await chrome.storage.local.get(key);
+  expect(stored[key]).toEqual(profile);
+  const restarted = await setup(stored);
+  expect((await restarted.settings(get)).profile).toEqual(stored[key]);
+});
+
+it("keeps the existing name and UUID when the alternative is rejected too", async () => {
   const { ports, settings, chrome } = await setup();
-  ports[0]?.onMessage.emit({ type: "profile_status", status: "error", code: "PROFILE_CONFLICT" });
-  expect((await settings({ type: "profile_get" })).status).toBe("PROFILE_CONFLICT");
-  expect(chrome.runtime.connectNative).toHaveBeenCalledOnce();
-  expect((await settings({ type: "profile_get" })).profile.name).toBe("default");
+  const original = (await settings(get)).profile;
+  ports[0]!.onMessage.emit(conflict);
+  await vi.advanceTimersByTimeAsync(250);
+  ports[1]!.onMessage.emit(conflict);
+  expect(await settings(get)).toEqual({ profile: original, status: "PROFILE_CONFLICT" });
+  expect(await chrome.storage.local.get(key)).toEqual({ [key]: original });
+  await vi.advanceTimersByTimeAsync(500);
+  expect(ports[2]!.postMessage).toHaveBeenCalledWith({
+    type: "profile_register", profile: original,
+  });
+});
+
+it("reclaims an existing default when its previous bridge exits during retry", async () => {
+  const profile = { id: crypto.randomUUID(), name: "default" };
+  const { ports, settings } = await setup({ [key]: profile });
+  ports[0]!.onMessage.emit(conflict);
+  await vi.advanceTimersByTimeAsync(250);
+  expect(ports[1]!.postMessage).toHaveBeenCalledWith({ type: "profile_register", profile });
+  ports[1]!.onMessage.emit({ type: "profile_status", status: "online" });
+  expect(await settings(get)).toEqual({ profile, status: "online" });
+});
+
+it.each(["default", "work"])("honors an explicitly saved %s after restart", async name => {
+  const first = await setup();
+  const { profile } = await first.settings({ type: "profile_set_name", name });
+  const stored = await first.chrome.storage.local.get([key, "mie.profile.manualDefault"]);
+  const { settings, ports } = await setup(stored);
+  ports[0]!.onMessage.emit({ type: "profile_name_taken" });
+  ports[0]!.onMessage.emit(conflict);
+  expect((await settings(get)).status).toBe("PROFILE_CONFLICT");
+  await vi.advanceTimersByTimeAsync(250);
+  expect(ports[1]!.postMessage).toHaveBeenCalledWith({ type: "profile_register", profile });
+});
+
+it("ignores an old registration result while a manual rename is being saved", async () => {
+  const { ports, settings } = await setup();
+  ports[0]!.onMessage.emit(conflict);
+  await vi.advanceTimersByTimeAsync(250);
+  const rename = settings({ type: "profile_set_name", name: "work" });
+  ports[1]!.onMessage.emit({ type: "profile_status", status: "online" });
+  expect(await settings(get)).toMatchObject({ profile: { name: "work" }, status: "connecting" });
+  expect((await rename).status).toBe("connecting");
+});
+
+it("retries the accepted name if persisting it temporarily fails", async () => {
+  const { chrome, ports, settings } = await setup();
+  ports[0]!.onMessage.emit(conflict);
+  await vi.advanceTimersByTimeAsync(250);
+  const proposed = ports[1]!.postMessage.mock.calls[0]![0].profile;
+  chrome.storage.local.set.mockRejectedValueOnce(new Error("Storage unavailable."));
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const online = { type: "profile_status", status: "online" };
+    ports[1]!.onMessage.emit(online);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(log).toHaveBeenCalledWith(
+      "Unable to persist registered profile name.", expect.any(Error),
+    );
+    expect((await settings(get)).profile.name).toBe("default");
+    expect(ports[2]!.postMessage).toHaveBeenCalledWith({
+      type: "profile_register", profile: proposed,
+    });
+    ports[2]!.onMessage.emit(online);
+    expect(await settings(get)).toEqual({ profile: proposed, status: "online" });
+  } finally {
+    log.mockRestore();
+  }
 });
 
 it("rejects invalid names and keeps working configuration on storage failure", async () => {

@@ -39,7 +39,7 @@ import {
 } from "./socket.js";
 
 export const MAX_CLIENT_FRAME_BYTES = 1024 * 1024;
-export const BRIDGE_VERSION = "0.1.0";
+export const BRIDGE_VERSION = "0.1.2";
 
 interface ClientState {
   readonly clientId: number;

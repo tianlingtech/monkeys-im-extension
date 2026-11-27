@@ -1,6 +1,6 @@
 {
   "name": "@mie/extension",
-  "version": "0.18.1",
+  "version": "0.18.3",
   "license": "MIT",
   "private": true,
   "type": "module",
